@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Library Dashboard</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Dark mode: apply saved theme before the page paints (no flash) -->
+    <script>
+        try {
+            document.documentElement.setAttribute(
+                "data-bs-theme", localStorage.getItem("theme") || "light");
+        } catch (e) { }
+    </script>
+
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR (stays at the top while scrolling) ================= -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar sticky-top">
+
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" href="#">
+                📚 LibraryHub
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+
+                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">
+                            <i class="bi bi-house"></i> Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#books">
+                            <i class="bi bi-book"></i> Books
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#history">
+                            <i class="bi bi-clock-history"></i> History
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#fines">
+                            <i class="bi bi-currency-rupee"></i> Fines
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#tracking">
+                            <i class="bi bi-geo-alt"></i> Tracking
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#waitlist">
+                            <i class="bi bi-hourglass-split"></i> Waitlist
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#notifications">
+                            <i class="bi bi-bell"></i> Alerts
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link logout-link" href="#" onclick="logout()">
+
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ================= ALERTS (due in 2 days / overdue) ================= -->
+
+    <div id="alertBox" class="container mt-3"></div>
+
+    <!-- Waiting-list alerts (a book you waited for is available) -->
+    <div id="waitlistAlertBox" class="container"></div>
+
+
+    <!-- ================= HOME ================= -->
+
+    <section id="home" class="container mt-5">
+
+        <div class="welcome-box">
+
+            <div>
+
+                <h2>
+                    Welcome, <span id="studentName">Student</span> 👋
+                </h2>
+
+                <p>
+                    Manage your books, borrowing history and fines
+                    from one place.
+                </p>
+
+            </div>
+
+            <div class="student-badge">
+
+                <div class="dropdown avatar-dropdown">
+
+                    <div class="avatar-wrapper avatar-wrapper-small" role="button"
+                         data-bs-toggle="dropdown" aria-expanded="false">
+
+                        <img id="studentAvatar" class="student-avatar student-avatar-small" src=""
+                             alt="Profile photo" style="display:none;">
+
+                        <i class="bi bi-person-circle avatar-placeholder avatar-placeholder-small" id="avatarPlaceholder"></i>
+
+                    </div>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button class="dropdown-item" type="button" onclick="viewAvatar()">View Photo</button></li>
+                        <li><button class="dropdown-item" type="button" onclick="triggerAvatarUpload()">Edit Photo</button></li>
+                    </ul>
+
+                    <input type="file" id="avatarInput" accept="image/*"
+                           style="display:none;" onchange="handleAvatarUpload(event)">
+
+                </div>
+
+                Student
+            </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <div class="row mt-4">
+
+            <div class="col-md-3 mb-3">
+
+                <div class="stat-card">
+
+                    <i class="bi bi-book"></i>
+
+                    <h3 id="borrowedCount">
+                        0
+                    </h3>
+
+                    <p>Books Borrowed</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3 mb-3">
+
+                <div class="stat-card">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    <h3 id="returnedCount">
+                        0
+                    </h3>
+
+                    <p>Books Returned</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3 mb-3">
+
+                <div class="stat-card">
+
+                    <i class="bi bi-clock"></i>
+
+                    <h3 id="dueCount">
+                        0
+                    </h3>
+
+                    <p>Due Soon</p>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-3 mb-3">
+
+                <div class="stat-card">
+
+                    <i class="bi bi-currency-rupee"></i>
+
+                    <h3 id="totalFine">
+                        ₹0
+                    </h3>
+
+                    <p>Total Fine</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= BOOK SEARCH ================= -->
+
+    <section id="books" class="container mt-5">
+
+        <div class="section-title">
+
+            <h3>
+                <i class="bi bi-search"></i>
+                Search & Request Books
+            </h3>
+
+            <p>
+                Find a book and send a borrow request. The librarian will approve it.
+            </p>
+
+        </div>
+
+
+        <div class="search-box mb-4">
+
+            <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search by book title or author..."
+                onkeyup="searchBooks()">
+
+        </div>
+
+
+        <div class="row" id="bookList">
+            <!-- Books are rendered dynamically by script.js -->
+        </div>
+
+    </section>
+
+
+    <!-- ================= BORROWING HISTORY ================= -->
+
+    <section id="history" class="container mt-5">
+
+        <div class="section-title">
+
+            <h3>
+                <i class="bi bi-clock-history"></i>
+                Borrowing History
+            </h3>
+
+            <p>
+                View your previous borrowing activity.
+            </p>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>Book</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="historyTable">
+
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+
+                            No borrowing history yet.
+
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= RETURN BOOK ================= -->
+
+    <section class="container mt-5">
+
+        <div class="section-title">
+
+            <h3>
+                <i class="bi bi-arrow-return-left"></i>
+                Return Books
+            </h3>
+
+            <p>
+                Return your currently borrowed books.
+            </p>
+
+        </div>
+
+
+        <div id="returnList">
+
+            <div class="alert alert-info">
+                No books currently borrowed.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= WAITING LIST ================= -->
+
+    <section id="waitlist" class="container mt-5">
+
+        <div class="section-title">
+
+            <h3>
+                <i class="bi bi-hourglass-split"></i>
+                My Waiting List
+            </h3>
+
+            <p>
+                Books with no free copy. You are told by email/SMS when your turn comes,
+                and the copy is held for you for 2 days.
+            </p>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Book</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="waitlistTable">
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">Loading...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= NOTIFICATION SETTINGS ================= -->
+
+    <section id="notifications" class="container mt-5">
+
+        <div class="section-title">
+
+            <h3>
+                <i class="bi bi-bell"></i>
+                Notification Settings
+            </h3>
+
+            <p>
+                Get email or SMS alerts when a waiting-list book is available,
+                when a request is approved or rejected, and before a due date.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-5">
+
+                <form id="contactForm" class="admin-table-wrap" onsubmit="saveContactSettings(event)">
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="contactEmail" class="form-control"
+                               placeholder="you@example.com">
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="contactEmailOn" checked>
+                            <label class="form-check-label" for="contactEmailOn">
+                                Send me email alerts
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone (for SMS)</label>
+                        <input type="tel" id="contactPhone" class="form-control"
+                               placeholder="10-digit mobile number">
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="contactSmsOn">
+                            <label class="form-check-label" for="contactSmsOn">
+                                Send me SMS alerts
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Save Settings
+                    </button>
+
+                    <div id="contactMessage"></div>
+
+                    <p class="text-muted small mt-3 mb-0" id="contactModeNote"></p>
+
+                </form>
+
+            </div>
+
+            <div class="col-lg-7">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Time</th>
+                                <th>Channel</th>
+                                <th>Message</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="notificationTable">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">Loading...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FINES ================= -->
+
+    <section id="fines" class="container mt-5">
+
+        <div class="section-title">
+
+            <h3>
+                <i class="bi bi-currency-rupee"></i>
+                Fine Calculation
+            </h3>
+
+            <p>
+                Fine is calculated based on delayed returns.
+            </p>
+
+        </div>
+
+
+        <div class="fine-box">
+
+            <h4>
+                Fine Rate
+            </h4>
+
+            <p>
+                ₹5 per day after the due date
+            </p>
+
+            <h3 id="fineAmount">
+                Total Fine: ₹0
+            </h3>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= TRACKING ================= -->
+
+    <section id="tracking" class="container mt-5 mb-5">
+
+        <div class="section-title">
+
+            <h3>
+                <i class="bi bi-geo-alt"></i>
+                Book Tracking
+            </h3>
+
+            <p>
+                Track the current status of your books.
+            </p>
+
+        </div>
+
+
+        <div class="row g-3" id="trackingRings">
+            <!-- Rings are rendered dynamically by script.js -->
+        </div>
+
+    </section>
+
+
+    <!-- Bootstrap JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <!-- ================= AVATAR VIEW MODAL ================= -->
+
+    <div class="modal fade" id="avatarViewModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Profile Photo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body text-center">
+                    <img id="avatarViewImage" src="" alt="Profile photo"
+                         style="max-width: 100%; border-radius: 10px; display:none;">
+                    <p id="avatarViewEmpty" class="text-muted mb-0">
+                        No photo uploaded yet.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= BOOK DETAILS MODAL ================= -->
+
+    <div class="modal fade" id="bookDetailsModal" tabindex="-1">
+
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailsTitle">Book Title</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <p><strong>Author:</strong> <span id="detailsAuthor"></span></p>
+                    <p><strong>Genre:</strong> <span id="detailsGenre"></span></p>
+                    <p><strong>ISBN:</strong> <span id="detailsIsbn"></span></p>
+                    <p><strong>Rating:</strong> <span id="detailsRating"></span></p>
+                    <p><strong>Status:</strong> <span id="detailsAvailability"></span></p>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= RATING MODAL ================= -->
+
+    <div class="modal fade" id="ratingModal" tabindex="-1">
+
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Rate this book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body text-center">
+
+                    <p>How would you rate the book you just returned?</p>
+
+                    <div id="ratingStars" class="rating-stars">
+                        <button type="button" class="star-btn" data-value="1" onclick="selectRatingStars(1)">&#9733;</button>
+                        <button type="button" class="star-btn" data-value="2" onclick="selectRatingStars(2)">&#9733;</button>
+                        <button type="button" class="star-btn" data-value="3" onclick="selectRatingStars(3)">&#9733;</button>
+                        <button type="button" class="star-btn" data-value="4" onclick="selectRatingStars(4)">&#9733;</button>
+                        <button type="button" class="star-btn" data-value="5" onclick="selectRatingStars(5)">&#9733;</button>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Skip
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="submitRating()">
+                        Submit Rating
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

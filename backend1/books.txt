@@ -1,0 +1,13 @@
+1,The Alchemist,Paulo Coelho,true,Fiction,9780062315007,18.0,4,10,10
+2,Atomic Habits,James Clear,true,Self-Help,9780735211292,9.0,2,12,11
+3,Rich Dad Poor Dad,Robert Kiyosaki,false,Finance,9781612680194,2.0,1,5,0
+4,Think and Grow Rich,Napoleon Hill,true,Self-Help,9781585424337,0.0,0,8,8
+5,The Psychology of Money,Morgan Housel,true,Finance,9780857197689,5.0,1,7,6
+6,Ikigai,Hector Garcia,true,Self-Help,9780143130727,5.0,1,9,8
+7,The Power of Habit,Charles Duhigg,true,Self-Help,9780812981605,5.0,1,4,4
+8,Sapiens,Yuval Noah Harari,true,History,9780062316097,0.0,0,10,10
+9,Deep Work,Cal Newport,true,Productivity,9781455586691,3.0,1,6,6
+10,The 7 Habits of Highly Effective People,Stephen Covey,true,Self-Help,9781982137274,0.0,0,8,7
+11,Zero to One,Peter Thiel,true,Business,9780804139298,8.0,2,5,5
+12,The Lean Startup,Eric Ries,true,Business,9780307887894,0.0,0,12,12
+13,wealth,Dr.Dhiya,false,Classic,98936716177,0.0,0,1,0

@@ -1,0 +1,2 @@
+STU001,true,false,6384239974,310625205072@eec.srmrmp.edu.in
+STU005,true,false,6384239974,mmera@gmail.com

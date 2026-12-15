@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Librarian Panel</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Dark mode: apply saved theme before the page paints (no flash) -->
+    <script>
+        try {
+            document.documentElement.setAttribute(
+                "data-bs-theme", localStorage.getItem("theme") || "light");
+        } catch (e) { }
+    </script>
+
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR (stays at the top while scrolling) ================= -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar sticky-top">
+
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" href="#">
+                📚 LibraryHub — Librarian
+            </a>
+
+            <ul class="navbar-nav ms-auto flex-row">
+
+                <li class="nav-item">
+                    <a class="nav-link logout-link" href="#" onclick="logout()">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ================= WELCOME ================= -->
+
+    <section class="container mt-5">
+
+        <div class="welcome-box">
+
+            <div>
+                <h2>Welcome, Librarian 👋</h2>
+                <p>Manage the book catalog and view all students' activity.</p>
+            </div>
+
+            <div class="student-badge">
+
+                <div class="dropdown avatar-dropdown">
+
+                    <div class="avatar-wrapper avatar-wrapper-small" role="button"
+                         data-bs-toggle="dropdown" aria-expanded="false">
+
+                        <img id="studentAvatar" class="student-avatar student-avatar-small" src=""
+                             alt="Profile photo" style="display:none;">
+
+                        <i class="bi bi-person-badge avatar-placeholder avatar-placeholder-small" id="avatarPlaceholder"></i>
+
+                    </div>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button class="dropdown-item" type="button" onclick="viewAvatar()">View Photo</button></li>
+                        <li><button class="dropdown-item" type="button" onclick="triggerAvatarUpload()">Edit Photo</button></li>
+                    </ul>
+
+                    <input type="file" id="avatarInput" accept="image/*"
+                           style="display:none;" onchange="handleAvatarUpload(event)">
+
+                </div>
+
+                Librarian
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= ADD BOOK ================= -->
+
+    <section class="container mt-5">
+
+        <div class="section-title">
+            <h3><i class="bi bi-plus-circle"></i> Add a New Book</h3>
+            <p>Add a book to the catalog. It will appear immediately for students.</p>
+        </div>
+
+        <form id="addBookForm" class="row g-3 admin-table-wrap" onsubmit="addBookAdmin(event)">
+
+            <div class="col-md-3">
+                <label class="form-label">Title</label>
+                <input type="text" id="adminTitle" class="form-control" required>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Author</label>
+                <input type="text" id="adminAuthor" class="form-control" required>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Genre</label>
+                <input type="text" id="adminGenre" class="form-control" placeholder="e.g. Fiction" required>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">ISBN</label>
+                <input type="text" id="adminIsbn" class="form-control" required>
+            </div>
+
+            <div class="col-md-1">
+                <label class="form-label">Copies</label>
+                <input type="number" id="adminCopies" class="form-control" min="1" value="1" required>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    Add Book
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- ================= PENDING BORROW REQUESTS ================= -->
+
+    <section class="container mt-5">
+
+        <div class="section-title">
+            <h3><i class="bi bi-inbox"></i> Pending Borrow Requests</h3>
+            <p>A student can borrow a book only after you approve the request.</p>
+        </div>
+
+        <div class="table-responsive admin-table-wrap">
+
+            <table class="table table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Book</th>
+                        <th>Requested On</th>
+                        <th>Copies Left</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="pendingRequestsTable">
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Loading...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= BOOK INVENTORY ================= -->
+
+    <section class="container mt-5">
+
+        <div class="section-title">
+            <h3><i class="bi bi-collection"></i> Book Inventory</h3>
+            <p>Add copies, edit or remove books from the catalog.</p>
+        </div>
+
+        <div class="table-responsive admin-table-wrap">
+
+            <table class="table table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Genre</th>
+                        <th>ISBN</th>
+                        <th>Copies Available</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminBookTable">
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Loading...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= WAITING LIST ================= -->
+
+    <section class="container mt-5">
+
+        <div class="section-title">
+            <h3><i class="bi bi-hourglass-split"></i> Waiting List</h3>
+            <p>
+                Students waiting for a book with no free copy. When a copy is returned
+                or added, the first student is notified and the copy is held for 2 days.
+            </p>
+        </div>
+
+        <div class="table-responsive admin-table-wrap">
+
+            <table class="table table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Book</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th>Position</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminWaitlistTable">
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Loading...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= ALL STUDENTS' HISTORY ================= -->
+
+    <section class="container mt-5 mb-5">
+
+        <div class="section-title">
+            <h3><i class="bi bi-people"></i> All Students' Borrowing & Fines</h3>
+            <p>Overdue, unreturned books are highlighted.</p>
+        </div>
+
+        <div class="table-responsive admin-table-wrap">
+
+            <table class="table table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Book</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                    </tr>
+                </thead>
+
+                <tbody id="allHistoryTable">
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Loading...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= AVATAR VIEW MODAL ================= -->
+
+    <div class="modal fade" id="avatarViewModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Profile Photo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body text-center">
+                    <img id="avatarViewImage" src="" alt="Profile photo"
+                         style="max-width: 100%; border-radius: 10px; display:none;">
+                    <p id="avatarViewEmpty" class="text-muted mb-0">
+                        No photo uploaded yet.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

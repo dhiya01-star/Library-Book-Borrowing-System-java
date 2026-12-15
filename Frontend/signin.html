@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Library System - Sign In</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Your CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Dark mode: apply saved theme before the page paints (no flash) -->
+    <script>
+        try {
+            document.documentElement.setAttribute(
+                "data-bs-theme", localStorage.getItem("theme") || "light");
+        } catch (e) { }
+    </script>
+
+</head>
+
+
+<body class="login-body">
+
+    <div class="login-container">
+
+        <div class="login-card">
+
+            <div class="text-center mb-4">
+
+                <div class="library-icon">
+                    📚
+                </div>
+
+                <h2>Create Account</h2>
+
+                <p class="text-muted">
+                    Library Book Borrowing System
+                </p>
+
+            </div>
+
+
+            <form onsubmit="signIn(event)">
+
+                <!-- Role -->
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Create account as
+                    </label>
+
+                    <div class="d-flex gap-4">
+
+                        <label>
+                            <input type="radio" name="signRole" value="student"
+                                checked onchange="updateSignRole()">
+                            Student
+                        </label>
+
+                        <label>
+                            <input type="radio" name="signRole" value="librarian"
+                                onchange="updateSignRole()">
+                            Librarian
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <!-- Name -->
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Full Name
+                    </label>
+
+                    <input type="text" id="signName" class="form-control" placeholder="Enter your full name" required>
+
+                </div>
+
+
+                <!-- Student ID -->
+
+                <div class="mb-3">
+
+                    <label class="form-label" id="signIdLabel">
+                        Student ID
+                    </label>
+
+                    <input type="text" id="signStudentId" class="form-control" placeholder="Enter Student ID" required>
+
+                </div>
+
+
+                <!-- Email -->
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Email
+                    </label>
+
+                    <input type="email" id="signEmail" class="form-control" placeholder="Enter email" required>
+
+                </div>
+
+
+                <!-- Password -->
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Password
+                    </label>
+
+                    <input type="password" id="signPassword" class="form-control" placeholder="Create password"
+                        required>
+
+                </div>
+
+
+                <!-- Confirm Password -->
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Confirm Password
+                    </label>
+
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm password"
+                        required>
+
+                </div>
+
+
+                <div id="signInMessage"></div>
+
+
+                <button type="submit" class="btn btn-success w-100 mt-2">
+
+                    Create Account
+
+                </button>
+
+            </form>
+
+
+            <!-- Back to Login -->
+
+            <div class="text-center mt-4">
+
+                <p>
+                    Already have an account?
+                    <a href="index.html" class="fw-bold text-primary">
+
+                        Login
+
+                    </a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+    <script>
+        function updateSignRole() {
+
+            const role = document.querySelector(
+                'input[name="signRole"]:checked'
+            ).value;
+
+            const idLabel = document.getElementById("signIdLabel");
+            const idInput = document.getElementById("signStudentId");
+
+            if (role === "librarian") {
+                idLabel.textContent = "Librarian ID";
+                idInput.placeholder = "Enter Librarian ID";
+            } else {
+                idLabel.textContent = "Student ID";
+                idInput.placeholder = "Enter Student ID";
+            }
+        }
+
+        function signIn(event) {
+
+            event.preventDefault();
+
+            const roleInput = document.querySelector(
+                'input[name="signRole"]:checked'
+            );
+
+            const role = roleInput ? roleInput.value : "student";
+
+            const name = document.getElementById("signName").value;
+            const studentId = document.getElementById("signStudentId").value;
+            const email = document.getElementById("signEmail").value;
+            const password = document.getElementById("signPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            // Check password 
+            if (password !== confirmPassword) {
+
+                document.getElementById("signInMessage").innerHTML = ` 
+            <div class="alert alert-danger"> 
+                 Passwords do not match! 
+            </div> 
+        `;
+
+                return;
+            }
+
+            // Create account object 
+            const user = {
+                name: name,
+                studentId: studentId,
+                email: email,
+                password: password,
+                role: role
+            };
+
+            // Load existing accounts (if any)
+            const users = JSON.parse(localStorage.getItem("libraryUsers")) || [];
+
+            // Block duplicate IDs (same ID can't be used twice, regardless of role)
+            const alreadyExists = users.some(u => u.studentId === studentId);
+
+            if (alreadyExists) {
+                document.getElementById("signInMessage").innerHTML = ` 
+            <div class="alert alert-danger"> 
+                 That ID is already registered! 
+            </div> 
+        `;
+                return;
+            }
+
+            // Add new account and save the whole list back
+            users.push(user);
+
+            localStorage.setItem(
+                "libraryUsers",
+                JSON.stringify(users)
+            );
+
+            // Show success message 
+            document.getElementById("signInMessage").innerHTML = ` 
+        <div class="alert alert-success"> 
+            ✅ Account created successfully! 
+        </div> 
+    `;
+
+            // Clear form 
+            document.getElementById("signName").value = "";
+            document.getElementById("signStudentId").value = "";
+            document.getElementById("signEmail").value = "";
+            document.getElementById("signPassword").value = "";
+            document.getElementById("confirmPassword").value = "";
+
+            // Go to login page after 2 seconds 
+            setTimeout(function () {
+                window.location.href = "index.html";
+            }, 2000);
+        } 
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,3 @@
+1,STU92,13,2026-12-04,null,WAITING,wealth
+2,STU118,3,2026-12-04,null,WAITING,Rich Dad Poor Dad
+3,STU118,13,2026-12-04,null,WAITING,wealth
